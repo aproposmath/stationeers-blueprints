@@ -1,9 +1,9 @@
 using System;
 using System.Diagnostics;
-using Assets.Scripts;
 using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
+using Util.Commands;
 
 namespace StationeersBlueprints
 {
@@ -88,10 +88,39 @@ namespace StationeersBlueprints
 
                 var harmony = new Harmony(pluginGuid);
                 harmony.PatchAll();
+
+                CommandLine.AddCommand("blueprint", new BlueprintCommand());
             }
             catch (Exception ex)
             {
                 L.Error($"Error during StationeersBlueprints {VersionInfo.VersionGit} init: {ex}");
+            }
+        }
+    }
+
+    class BlueprintCommand : CommandBase
+    {
+        public override string HelpText =>
+            @"Usage: blueprint save <name> <radius> - Save a blueprint of all structures within given radius around player
+";
+        public override string[] Arguments { get; } = new string[] { };
+
+        public override bool IsLaunchCmd { get; }
+
+        public override string Execute(string[] args)
+        {
+            if (args.Length != 3 || args[0] == "help")
+            {
+                return HelpText;
+            }
+
+            switch (args[0].ToLowerInvariant())
+            {
+                case "save":
+                    Blueprints.Save(args[1], float.Parse(args[2]));
+                    return $"Blueprint {args[1]} saved.";
+                default:
+                    return HelpText;
             }
         }
     }
